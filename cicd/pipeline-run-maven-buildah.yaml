@@ -1,0 +1,41 @@
+apiVersion: tekton.dev/v1
+kind: PipelineRun
+metadata:
+  name: maven-buildah-1
+  labels:
+    tekton.dev/pipeline: maven-buildah
+spec:
+  params:
+    - name: APP_NAME
+      value: tomcat-web
+    - name: GIT_REPO
+      value: 'https://github.com/kkphil83/tomcat-websocket-chat.git'
+    - name: GIT_REVISION
+      value: main
+    - name: MAVEN_MIRROR_URL
+      value: 'http://nxrm-ha-nexus-repo-service.app/repository/maven-public/'
+    - name: JAVA_VERSION
+      value: '17'
+    - name: IMAGE_NAME
+      value: 'image-registry.openshift-image-registry.svc:5000/app/tomcat-web:latest'
+    - name: PATH_CONTEXT
+      value: .
+  pipelineRef:
+    name: maven-buildah
+  taskRunTemplate:
+    serviceAccountName: pipeline
+  timeouts:
+    pipeline: 1h0m0s
+  workspaces:
+    - name: workspace
+      volumeClaimTemplate:
+        metadata: {}
+        spec:
+          accessModes:
+            - ReadWriteOnce
+          resources:
+            requests:
+              storage: 1Gi
+          storageClassName: ocs-external-storagecluster-ceph-rbd
+          volumeMode: Filesystem
+        status: {}
