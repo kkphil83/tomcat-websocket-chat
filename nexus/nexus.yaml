@@ -1,0 +1,94 @@
+kind: NexusRepo
+apiVersion: sonatype.com/v1alpha1
+metadata:
+  name: nexus
+  namespace: nexus
+spec:
+  ingress:
+    additionalRules: null
+    annotations: null
+    defaultRule: false
+    dockerIngress:
+      annotations: null
+      enabled: false
+      host: example.com
+      name: nexus-docker-ingress
+    dockerSubdomain: false
+    enabled: false
+    host: example.com
+    name: nexus-ingress
+    tls:
+      enabled: false
+      secretName: tlsSecretName
+  license:
+    fileContentsBase64: your_license_file_contents_in_base_64
+    secretName: nexus-repo-license
+  secret:
+    nexusSecret:
+      enabled: false
+      name: nexus-secret.json
+      nexusSecretsKeyId: super_secret_key_id
+      secretKeyfileContentsBase64: secretKeyfileContentsBase64
+      mountPath: /var/nexus-repo-secrets
+  nexusData:
+    pvc:
+      accessMode: ReadWriteOnce
+      size: 2Gi
+    storageClass:
+      enabled: false
+      name: ocs-external-storagecluster-ceph-rbd
+      parameters: {}
+      provisioner: provisioner
+      reclaimPolicy: Retain
+      volumeBindingMode: WaitForFirstConsumer
+    volumeClaimTemplate:
+      enabled: true
+  service:
+    docker:
+      enabled: false
+      name: nexus-repo-docker-service
+      port: 9090
+      protocol: TCP
+      targetPort: 9090
+      type: NodePort
+    nexus:
+      enabled: true
+      name: nexus-repo-service
+      port: 80
+      protocol: TCP
+      targetPort: 8081
+      type: ClusterIP
+  statefulset:
+    container:
+      containerPort: 8081
+      env:
+        clustered: false
+        install4jAddVmParams: '-Xms2703m -Xmx2703m'
+        jdbcUrl: null
+        nexusInitialPassword: nexusabc
+        password: nexus
+        user: nexus
+        zeroDowntimeEnabled: false
+      imageName: 'registry.connect.redhat.com/sonatype/nexus-repository-manager@sha256:905103c3f34e05a487a65f585dd8f39734df7b1dfe05ab26942ed38ca8d62cf5'
+      pullPolicy: IfNotPresent
+      resources:
+        limits:
+          cpu: 4
+          memory: 8Gi
+        requests:
+          cpu: 4
+          memory: 8Gi
+      terminationGracePeriod: 120
+    imagePullSecrets: {}
+    livenessProbe:
+      failureThreshold: 6
+      initialDelaySeconds: 240
+      path: /
+      periodSeconds: 60
+    name: nexusrepo-statefulset
+    readinessProbe:
+      failureThreshold: 6
+      initialDelaySeconds: 240
+      path: /
+      periodSeconds: 60
+    replicaCount: 1
