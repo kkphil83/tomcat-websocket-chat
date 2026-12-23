@@ -20,7 +20,7 @@
     <mirror>
       <id>central</id>
       <name>central</name>
-      <url>http://nxrm-ha-nexus-repo-service.app:8081/repository/maven-public/</url>
+      <url>http://nxrm-ha-nexus-repo-service.app/repository/maven-public/</url>
       <mirrorOf>*</mirrorOf>
     </mirror>
   </mirrors>
