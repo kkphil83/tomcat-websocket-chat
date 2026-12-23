@@ -106,3 +106,19 @@ spec:
       port: 8080
       targetPort: http
       protocol: TCP
+---
+kind: Route
+apiVersion: route.openshift.io/v1
+metadata:
+  name: tomcat-web
+spec:
+  to:
+    kind: Service
+    name: tomcat-web
+    weight: 100
+  port:
+    targetPort: http
+  tls:
+    termination: edge
+    insecureEdgeTerminationPolicy: Redirect
+  wildcardPolicy: None
