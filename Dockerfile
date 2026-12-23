@@ -1,4 +1,4 @@
-FROM registry.redhat.io/jboss-webserver-7/jws70-openjdk17-openshift-rhel9:7.0.3-4
+FROM image-registry.openshift-image-registry.svc:5000/app/jws70-openjdk17-openshift-rhel9:7.0.3-4
 
 # JWS_HOME=/opt/jws-7.0/tomcat (base image ENV)
 # gid 0 + g=u: OpenShift runs containers with an arbitrary UID in the root group
