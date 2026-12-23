@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
 <!--
   Licensed to the Apache Software Foundation (ASF) under one or more
   contributor license agreements.  See the NOTICE file distributed with
@@ -15,10 +15,10 @@
   See the License for the specific language governing permissions and
   limitations under the License.
 -->
-<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en">
+<html lang="en">
 <head>
     <title>Apache Tomcat WebSocket Examples: Chat</title>
-    <style type="text/css"><![CDATA[
+    <style type="text/css">
         input#chat {
             width: 410px
         }
@@ -41,8 +41,8 @@
             padding: 0;
             margin: 0;
         }
-    ]]></style>
-    <script type="application/javascript"><![CDATA[
+    </style>
+    <script type="application/javascript">
         var Chat = {};
 
         Chat.socket = null;
@@ -77,11 +77,11 @@
         });
 
         Chat.initialize = function() {
-            if (window.location.protocol == 'http:') {
-                Chat.connect('ws://' + window.location.host + '/websocket-chat/websocket/chat');
-            } else {
-                Chat.connect('wss://' + window.location.host + '/websocket-chat/websocket/chat');
-            }
+            // Resolve the endpoint relative to this page so it works under any
+            // context path (ROOT.war -> /websocket/chat, myapp.war -> /myapp/websocket/chat)
+            var contextPath = window.location.pathname.replace(/\/[^\/]*$/, '');
+            var scheme = window.location.protocol == 'http:' ? 'ws://' : 'wss://';
+            Chat.connect(scheme + window.location.host + contextPath + '/websocket/chat');
         };
 
         Chat.sendMessage = (function() {
@@ -117,7 +117,7 @@
             }
         }, false);
 
-    ]]></script>
+    </script>
 </head>
 <body>
 <div class="noscript"><h2 style="color: #ff0000">Seems your browser doesn't support Javascript! Websockets rely on Javascript being enabled. Please enable
@@ -127,7 +127,7 @@
         <input type="text" placeholder="type and press enter to chat" id="chat" />
     </p>
     <div id="console-container">
-        <div id="console"/>
+        <div id="console"></div>
     </div>
 </div>
 </body>
