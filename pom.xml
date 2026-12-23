@@ -53,6 +53,14 @@
             <version>${version.websocket.api}</version>
             <scope>provided</scope>
         </dependency>
+        <!-- WebSocket 2.1+: jakarta.websocket-api only has jakarta.websocket.server;
+             the core jakarta.websocket package lives in the client API -->
+        <dependency>
+            <groupId>jakarta.websocket</groupId>
+            <artifactId>jakarta.websocket-client-api</artifactId>
+            <version>${version.websocket.api}</version>
+            <scope>provided</scope>
+        </dependency>
         <!-- Tomcat does not ship jboss-logging, so bundle it in the WAR -->
         <dependency>
             <groupId>org.jboss.logging</groupId>
