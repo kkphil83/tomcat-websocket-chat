@@ -1,0 +1,108 @@
+# Sample Deployment + Service for the tomcat-web image (JWS 7 / Tomcat 11, OpenJDK 17)
+#
+# Image built by the maven-buildah pipeline:
+#   image-registry.openshift-image-registry.svc:5000/app/tomcat-web:latest
+# Base image: registry.redhat.io/jboss-webserver-7/jws70-openjdk17-openshift-rhel9
+#   - Tomcat HTTP connector listens on 8080
+#   - The WAR is deployed as webapps/ROOT.war -> context path /
+#   - WebSocket endpoint: ws://<host>/websocket/chat
+#
+# Apply:  oc apply -n app -f deploy/deployment.yaml
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: tomcat-web
+  labels:
+    app: tomcat-web
+    app.kubernetes.io/name: tomcat-web
+    app.kubernetes.io/component: web
+spec:
+  # The chat keeps connected sessions in memory (static Set in ChatAnnotation),
+  # so users on different pods would not see each other's messages.
+  # Keep 1 replica unless session sharing is added.
+  replicas: 1
+  selector:
+    matchLabels:
+      app: tomcat-web
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  template:
+    metadata:
+      labels:
+        app: tomcat-web
+        app.kubernetes.io/name: tomcat-web
+        app.kubernetes.io/component: web
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: tomcat-web
+          image: image-registry.openshift-image-registry.svc:5000/app/tomcat-web:latest
+          # :latest tag -> always pull so new pipeline builds are picked up on rollout
+          imagePullPolicy: Always
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+          env:
+            # JWS image JVM tuning: heap = 50% of the container memory limit
+            - name: JAVA_MAX_MEM_RATIO
+              value: "50"
+            - name: JAVA_INITIAL_MEM_RATIO
+              value: "25"
+            # Extra JVM options appended to the image defaults
+            - name: JAVA_OPTS_APPEND
+              value: "-Dfile.encoding=UTF-8"
+            - name: TZ
+              value: Asia/Seoul
+          resources:
+            requests:
+              cpu: 100m
+              memory: 512Mi
+            limits:
+              memory: 1Gi
+          startupProbe:
+            httpGet:
+              path: /
+              port: http
+            periodSeconds: 5
+            failureThreshold: 24   # up to 2 minutes for Tomcat to start
+          readinessProbe:
+            httpGet:
+              path: /
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3
+          livenessProbe:
+            tcpSocket:
+              port: http
+            periodSeconds: 20
+            timeoutSeconds: 3
+            failureThreshold: 3
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: tomcat-web
+  labels:
+    app: tomcat-web
+spec:
+  selector:
+    app: tomcat-web
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http
+      protocol: TCP
