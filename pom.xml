@@ -37,33 +37,46 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 
         <!-- version dependencies -->
-        <version.websocket.api>1.1</version.websocket.api>
-        <version.jboss.logging>3.1.4.GA-redhat-2</version.jboss.logging>
+        <!-- JWS 7 = Tomcat 10.1 = Jakarta EE 10 (WebSocket 2.1) -->
+        <version.websocket.api>2.1.1</version.websocket.api>
+        <version.jboss.logging>3.5.3.Final</version.jboss.logging>
 
         <!-- maven-compiler-plugin -->
-        <maven.compiler.target>1.6</maven.compiler.target>
-        <maven.compiler.source>1.6</maven.compiler.source>
+        <maven.compiler.release>17</maven.compiler.release>
     </properties>
 
 
     <dependencies>
         <dependency>
-            <groupId>javax.websocket</groupId>
-            <artifactId>javax.websocket-api</artifactId>
+            <groupId>jakarta.websocket</groupId>
+            <artifactId>jakarta.websocket-api</artifactId>
             <version>${version.websocket.api}</version>
             <scope>provided</scope>
         </dependency>
+        <!-- Tomcat does not ship jboss-logging, so bundle it in the WAR -->
         <dependency>
             <groupId>org.jboss.logging</groupId>
             <artifactId>jboss-logging</artifactId>
             <version>${version.jboss.logging}</version>
-            <scope>provided</scope>
         </dependency>
     </dependencies>
 
     <build>
-        <!-- Maven will append the version to the finalName (which is the name 
+        <!-- Maven will append the version to the finalName (which is the name
             given to the generated war, and hence the context root) -->
         <finalName>${project.artifactId}</finalName>
+        <plugins>
+            <!-- Pin versions: Maven's old default plugins don't support 'release' / JDK 17 -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <version>3.13.0</version>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-war-plugin</artifactId>
+                <version>3.4.0</version>
+            </plugin>
+        </plugins>
     </build>
 </project>
